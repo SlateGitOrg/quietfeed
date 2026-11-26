@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quietfeed"
+version = "0.1.0"
+description = "Log-source silence detection with per-feed alert delays derived from a negative-binomial hour-of-week baseline."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "quietfeed contributors" }]
+keywords = ["siem", "log-monitoring", "negative-binomial", "detection-engineering"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+]
+# numpy and scipy are pinned to one minor: the seeded dataset (and so every exact
+# count in the tests and README) comes from Generator.negative_binomial/binomial,
+# whose streams NumPy only guarantees within a minor version.
+dependencies = [
+  "numpy>=2.5,<2.6",
+  "scipy>=1.18,<1.19",
+  "typer>=0.12",
+  "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "hypothesis>=6.100"]
+
+[project.scripts]
+quietfeed = "quietfeed.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quietfeed"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["error"]
